@@ -58,4 +58,6 @@ npm test    # testes do parser, das regras de jogos, das fotos, das estatística
 
 ## Git
 
-O Claude não consegue fazer push nesta configuração. Ele grava os arquivos na pasta do usuário e informa os comandos (`git add`, `git commit`, `git push`) para o usuário rodar.
+O Claude consegue fazer commit e push daqui (branch `main`), mas só quando o usuário pedir. Antes disso, mudança visual passa por prévia e aprovação, e os testes (`npm test`) precisam passar.
+
+O Node está instalado pelo nvm. Em terminal não interativo, carregue antes: `. ~/.nvm/nvm.sh`.
