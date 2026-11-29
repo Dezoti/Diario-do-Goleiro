@@ -15,7 +15,7 @@ Diário do Goleiro: PWA estático que registra jogos de goleiro. O usuário sobe
 - Os campos de um jogo e o que cada um significa estão em `README.md` e no `parser.js`. O campo "Time" foi removido de propósito: não reintroduzir.
 - **Quadra:** guardar só o nome, sem endereço. **Nota:** vai de 0 a 30.
 - **Jogo duplicado:** mesma data e mesmo horário. Sem horário, não bloqueia nem é bloqueado.
-- **Imagens do Instagram:** o resultado (vitória, empate, derrota) segue o placar. Na imagem entram só foto(s), placar, quadra, resultado e os dois logos. Story tem 250 px de margem em cima e embaixo. Mudança visual: mostrar prévia e esperar aprovação antes de entregar.
+- **Imagens do Instagram:** o resultado (vitória, empate, derrota) segue o placar. Na imagem entram só foto(s), placar, quadra, resultado e os dois logos. Story tem 250 px de margem em cima e embaixo. **Imagem do dia** (2 ou mais jogos com placar na mesma data): uma foto de fundo, placares empilhados em ordem de horário com "JOGO 1, 2…" pequeno em cima, quadra uma vez se for a mesma em todos (senão, junto de cada jogo). Mudança visual: mostrar prévia e esperar aprovação antes de entregar.
 - Médias das estatísticas consideram só os jogos em que o dado foi preenchido.
 
 ## Estrutura

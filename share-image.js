@@ -82,9 +82,30 @@
     return rows;
   }
 
+  /* ---------- Vários jogos no mesmo dia ---------- */
+  // Jogos com placar completo na data, em ordem de horário (sem horário vão para o fim, na ordem em que estão).
+  function dayGames(games, date) {
+    return (games || []).map(function (g, i) { return { g: g, i: i }; })
+      .filter(function (x) { return x.g && x.g.date === date && isNum(x.g.scoreFor) && isNum(x.g.scoreAgainst); })
+      .sort(function (a, b) {
+        var ta = a.g.time || '99:99', tb = b.g.time || '99:99';
+        return ta < tb ? -1 : ta > tb ? 1 : a.i - b.i;
+      })
+      .map(function (x) { return x.g; });
+  }
+  // Quadra uma vez só se for a mesma em todos (ignorando maiúsculas, acentos e espaços); senão, null.
+  function sameVenue(list) {
+    var key = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    var first = list.length ? (list[0].venue || '').trim() : '';
+    if (!first) return list.every(function (g) { return !key(g.venue); }) ? '' : null;
+    return list.every(function (g) { return key(g.venue) === key(first); }) ? first : null;
+  }
+  function dayFileName(date, format) { return 'dia-' + (date || 'sem-data') + '-' + format + '.jpg'; }
+
   var api = { FORMATS: FORMATS, MAX_PHOTOS: MAX_PHOTOS, resultFromScore: resultFromScore, coverRect: coverRect,
               photoSlots: photoSlots, fitBox: fitBox, fileName: fileName,
-              periodTitle: periodTitle, periodSlug: periodSlug, summaryFileName: summaryFileName, summaryRows: summaryRows };
+              periodTitle: periodTitle, periodSlug: periodSlug, summaryFileName: summaryFileName, summaryRows: summaryRows,
+              dayGames: dayGames, sameVenue: sameVenue, dayFileName: dayFileName };
   if (typeof document === 'undefined') {
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     root.GDAShareImage = api;
@@ -346,6 +367,47 @@
 
   // JPEG de alta qualidade: bem mais leve que PNG com foto, e o Instagram recomprime de qualquer jeito.
   var MIME = 'image/jpeg';
+  // Todos os jogos do dia numa imagem só: uma pilha inclinada, "JOGO 1, 2…" pequeno em cima de cada placar.
+  // list: jogos já em ordem (dayGames). opts: { format, bitmaps (no máximo uma foto de fundo) }
+  async function renderDay(list, opts) {
+    var st = await setup({ format: opts.format, bitmaps: (opts.bitmaps || []).slice(0, 1) });
+    var ctx = st.ctx, fmt = st.fmt, W = st.W, M = st.M, top = fmt.safeTop + fmt.pad;
+    var venue = sameVenue(list);
+    // Tamanhos aprovados (modelo A, 28% menor que o placar de um jogo) e o bloco encolhe se não couber.
+    var sizes = function (k) { return { L: Math.round(22 * k), SC: Math.round(95 * k), MK: Math.round(39 * k), V: Math.round(37 * k), gap: Math.round(22 * k) }; };
+    var blockOf = function (z) { return list.length * (z.L + 8 + z.SC * 0.85 + z.gap) + (venue ? z.V + 16 : 0); };
+    var room = (st.H - fmt.safeBottom - 380) - top, k = 1, z = sizes(1);
+    while (blockOf(z) > room && k > 0.5) { k -= 0.05; z = sizes(k); }
+    finishCommon(st, top + blockOf(z) + 90, st.hasPhoto);
+
+    ctx.save();
+    ctx.translate(M, top); ctx.rotate(-0.045);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18;
+    var y = 0, maxW = W - 2 * M - 40;
+    list.forEach(function (g, i) {
+      var label = 'JOGO ' + (i + 1) + (venue === null && g.venue ? ' · ' + g.venue.trim().toUpperCase() : '');
+      ctx.font = '500 ' + z.L + 'px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,.75)';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '4px';
+      ctx.fillText(wrapLines(ctx, label, maxW, 1)[0], 0, y + z.L);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      y += z.L + 8;
+      var r = resultFromScore(g), score = g.scoreFor + ' × ' + g.scoreAgainst;
+      ctx.font = '700 ' + z.SC + 'px ' + FONT; ctx.fillStyle = '#fff';
+      ctx.fillText(score, -3, y + z.SC * 0.85);
+      var w = ctx.measureText(score).width;
+      ctx.font = '400 ' + z.MK + 'px ' + MARKER; ctx.fillStyle = r.color;
+      ctx.fillText(r.label.charAt(0) + r.label.slice(1).toLowerCase() + '!', w + 20, y + z.SC * 0.78);
+      y += z.SC * 0.85 + z.gap;
+    });
+    if (venue) {
+      ctx.font = '500 ' + z.V + 'px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.fillText(wrapLines(ctx, venue, maxW, 1)[0], 0, y + z.V + 4);
+    }
+    ctx.restore();
+    return st.c;
+  }
+
   function toBlob(canvas) {
     return new Promise(function (resolve, reject) {
       canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('imagem')); }, MIME, 0.92);
@@ -354,6 +416,7 @@
 
   api.render = render;
   api.renderSummary = renderSummary;
+  api.renderDay = renderDay;
   api.toBlob = toBlob;
   api.MIME = MIME;
   api.loadFont = loadFont;

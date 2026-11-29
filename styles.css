@@ -269,6 +269,9 @@ small.hint { display: block; margin: 8px 0 0; font-size: 13px; }
 .st-box h3 { margin: 0 0 12px; font-size: 15px; font-weight: 650; }
 .st-box h3 small { color: var(--faint); font-weight: 500; margin-left: 6px; }
 .st-box .photo-actions { margin-top: 0; }
+.ig-day { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ig-day-title { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+.ig-day-title span { color: var(--muted); font-weight: 500; }
 #stChart { width: 100%; height: auto; display: block; overflow: visible; }
 #stChart .grid { stroke: var(--line); stroke-width: 1; }
 #stChart .axis { fill: var(--faint); font-size: 10px; font-variant-numeric: tabular-nums; }

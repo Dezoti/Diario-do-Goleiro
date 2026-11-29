@@ -77,3 +77,30 @@ test('sem defesas anotadas, a linha de defesas some', () => {
   assert.strictEqual(rows.length, 4);
   assert.ok(!rows.some(r => /defesa/.test(r.label)));
 });
+
+test('jogos do dia: só os com placar, em ordem de horário', () => {
+  const games = [
+    { id: 'c', date: '2026-11-23', time: '21:30', scoreFor: 6, scoreAgainst: 10 },
+    { id: 'x', date: '2026-11-22', time: '20:00', scoreFor: 1, scoreAgainst: 0 },
+    { id: 'a', date: '2026-11-23', time: '19:00', scoreFor: 13, scoreAgainst: 9 },
+    { id: 'p', date: '2026-11-23', time: '18:00', scoreFor: null, scoreAgainst: null },
+    { id: 's', date: '2026-11-23', scoreFor: 2, scoreAgainst: 2 },
+    { id: 'b', date: '2026-11-23', time: '20:15', scoreFor: 8, scoreAgainst: 8 }
+  ];
+  assert.deepStrictEqual(S.dayGames(games, '2026-11-23').map((g) => g.id), ['a', 'b', 'c', 's']);
+  assert.deepStrictEqual(S.dayGames(games, '2026-11-20'), []);
+  assert.deepStrictEqual(S.dayGames(null, '2026-11-23'), []);
+});
+
+test('quadra aparece uma vez só quando é a mesma em todos', () => {
+  assert.strictEqual(S.sameVenue([{ venue: 'ARENA P10' }, { venue: 'arena  p10 ' }]), 'ARENA P10');
+  assert.strictEqual(S.sameVenue([{ venue: 'Itajaí' }, { venue: 'ITAJAI' }]), 'Itajaí');
+  assert.strictEqual(S.sameVenue([{ venue: 'ARENA P10' }, { venue: 'Golden Soccer' }]), null);
+  assert.strictEqual(S.sameVenue([{ venue: 'ARENA P10' }, {}]), null);
+  assert.strictEqual(S.sameVenue([{}, { venue: '' }]), '');
+});
+
+test('nome do arquivo da imagem do dia', () => {
+  assert.strictEqual(S.dayFileName('2026-11-23', 'story'), 'dia-2026-11-23-story.jpg');
+  assert.strictEqual(S.dayFileName('2026-11-23', 'feed'), 'dia-2026-11-23-feed.jpg');
+});

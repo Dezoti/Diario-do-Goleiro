@@ -475,7 +475,32 @@
     $('#btnStory').disabled = !ready; $('#btnFeed').disabled = !ready;
     $('#igHint').textContent = ready ? 'Usa o jogo como está salvo. Salve antes para incluir mudanças.'
                                      : 'Preencha o placar e salve o jogo para gerar a imagem.';
+    // Mais de um jogo com placar nesta data: oferece a imagem do dia.
+    var day = ready && g.date ? GDAShareImage.dayGames(games, g.date) : [];
+    $('#igDay').hidden = day.length < 2;
+    if (day.length >= 2) {
+      var pos = day.indexOf(g) + 1;
+      $('#igDayTitle').innerHTML = day.length + ' jogos neste dia <span>· este é o jogo ' + pos + '</span>';
+    }
   }
+
+  function openDay(format) {
+    var g = games.filter(function (x) { return x.id === editingId; })[0];
+    if (!g) return;
+    var list = GDAShareImage.dayGames(games, g.date);
+    if (list.length < 2) return;
+    // Fotos de todos os jogos do dia; começa com a capa do jogo aberto (ou a primeira que houver).
+    var ids = [];
+    [g].concat(list).forEach(function (x) { (x.photoIds || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+    share.kind = 'day'; share.game = null; share.data = { date: g.date, list: list }; share.format = format;
+    share.photoIds = ids.slice(0, 24); share.max = 1; share.picked = ids.slice(0, 1); share.canvas = null;
+    $('#shTitle').textContent = 'Imagem do dia';
+    $('#shHint').textContent = 'Toque numa foto para usar de fundo. Toque de novo para tirar.';
+    paintShare(true);
+    shareSheet.showModal();
+  }
+  $('#btnDayStory').addEventListener('click', function () { openDay('story'); });
+  $('#btnDayFeed').addEventListener('click', function () { openDay('feed'); });
 
   function openShare(format) {
     var g = games.filter(function (x) { return x.id === editingId; })[0];
@@ -517,6 +542,8 @@
     }
     var canvas = share.kind === 'summary'
       ? await GDAShareImage.renderSummary(share.data, { format: share.format, bitmaps: bitmaps })
+      : share.kind === 'day'
+      ? await GDAShareImage.renderDay(share.data.list, { format: share.format, bitmaps: bitmaps })
       : await GDAShareImage.render(share.game, { format: share.format, bitmaps: bitmaps });
     if (my !== share.seq) return; // escolha mudou enquanto desenhava
     share.canvas = canvas;
@@ -546,6 +573,7 @@
     if (!share.canvas) await paintShare(false);
     var blob = await GDAShareImage.toBlob(share.canvas);
     var name = share.kind === 'summary' ? GDAShareImage.summaryFileName(share.data.mode, share.data.today, share.format)
+             : share.kind === 'day' ? GDAShareImage.dayFileName(share.data.date, share.format)
                                         : GDAShareImage.fileName(share.game, share.format);
     return new File([blob], name, { type: GDAShareImage.MIME });
   }

@@ -19,6 +19,7 @@ Legenda de tamanho: **P** (uma sessão), **M** (algumas sessões), **G** (vária
 - [x] Autocompletar quadra
 - [x] Estatísticas e evolução
 - [x] Resumo do mês ou ano em imagem
+- [x] Imagem do dia: vários jogos da mesma data num story ou feed só
 
 ## 1. Barrar jogo já cadastrado — P (feito)
 
