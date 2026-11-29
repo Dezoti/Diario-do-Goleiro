@@ -957,6 +957,7 @@
 
   $('#installGo').addEventListener('click', openInstall);
   $('#mInstall').addEventListener('click', openInstall);
+  $('#deskInstall').addEventListener('click', openInstall);
   $('#installClose').addEventListener('click', function () { installSheet.close(); });
   installSheet.addEventListener('click', function (e) { if (e.target === installSheet) installSheet.close(); });
   $('#installX').addEventListener('click', function () {

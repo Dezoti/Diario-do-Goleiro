@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="shell">
+  <div class="sidebar">
   <header class="top">
     <div class="brand">
       <img class="brand-mark" src="icons/icon-192.png" alt="" width="44" height="44">
@@ -35,7 +37,6 @@
     </div>
   </header>
 
-  <main>
     <aside class="install-banner" id="installBanner" hidden>
       <div class="install-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg></div>
       <div class="install-text"><strong>Instale na tela inicial</strong><span>Abre em tela cheia, como um app, e funciona sem internet.</span></div>
@@ -43,6 +44,15 @@
       <button class="install-x" id="installX" aria-label="Dispensar">×</button>
     </aside>
     <section class="summary" id="stats" aria-label="Resumo"></section>
+    <button class="fab" id="fab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo jogo</button>
+    <aside class="desk-tip">
+      <p><strong>Feito para o celular.</strong> Os jogos ficam salvos em cada aparelho: o que você registrar aqui não aparece no celular, e vice-versa.</p>
+      <button type="button" class="btn-sm" id="deskInstall"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Usar no celular</button>
+    </aside>
+  </div>
+
+  <main>
+    <h2 class="list-title">Jogos</h2>
     <nav class="chips" id="chips" aria-label="Filtro"></nav>
     <section class="list" id="list" aria-live="polite"></section>
     <section class="empty" id="empty" hidden>
@@ -51,8 +61,7 @@
       <p>Toque em <strong>Novo jogo</strong> e suba o print da convocação: a data, o horário, a quadra e a nota entram sozinhos.</p>
     </section>
   </main>
-
-  <button class="fab" id="fab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo jogo</button>
+  </div>
 
   <!-- Formulário -->
   <dialog id="sheet" class="sheet">

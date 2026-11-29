@@ -45,7 +45,8 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-main, .top { width: 100%; max-width: 560px; margin: 0 auto; padding-inline: 18px; }
+.sidebar, main { width: 100%; max-width: 560px; margin: 0 auto; padding-inline: 18px; }
+.list-title, .desk-tip { display: none; }
 .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Toque: tudo que é botão responde ao dedo ---------- */
@@ -340,3 +341,44 @@ small.hint { display: block; margin: 8px 0 0; font-size: 13px; }
   .preview canvas.is-updating { filter: none; }
 }
 @keyframes fade-in { from { opacity: 0; } }
+
+/* ---------- Computador (tela larga) ----------
+   Identifica pela largura da tela, não pelo navegador: tablet deitado também ganha este layout. */
+@media (min-width: 960px) {
+  body { padding: 0 0 48px; background: radial-gradient(70% 420px at 20% -160px, rgba(34, 211, 90, .09), transparent 70%) no-repeat, var(--bg); }
+  body::after { display: none; }
+  .shell { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 0 40px; align-items: start; }
+  .sidebar, main { max-width: none; margin: 0; padding-inline: 0; }
+  /* Coluna da esquerda fica parada enquanto a lista rola */
+  .sidebar { position: sticky; top: 0; display: grid; gap: 12px; padding: 28px 0 28px; max-height: 100vh; overflow-y: auto; scrollbar-width: none; }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .top { padding: 0 0 6px; }
+  main { padding-top: 28px; }
+  .list-title { display: block; margin: 0; font: 700 26px/44px var(--num); text-transform: uppercase; letter-spacing: .01em; }
+  .chips { margin: 0; padding: 14px 0 4px; flex-wrap: wrap; overflow: visible; }
+  .list { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 10px; align-items: start; }
+  .fab { position: static; translate: none; width: 100%; justify-content: center; padding: 14px 20px; margin-top: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 8px 20px -10px rgba(34, 211, 90, .5); }
+  .desk-tip { display: block; padding: 14px; border-radius: var(--radius); border: 1px dashed var(--line-strong); color: var(--muted); font-size: 13.5px; }
+  .desk-tip p { margin: 0 0 12px; line-height: 1.45; }
+  .desk-tip strong { color: var(--text); font-weight: 650; }
+  .desk-tip .btn-sm { width: 100%; }
+  .empty { padding-top: 64px; }
+  .toast { bottom: 32px; }
+  @media (hover: hover) and (pointer: fine) { .fab:hover { background-color: #2fe068; } }
+
+  /* Folhas viram janelas no centro da tela: surgem no lugar, sem subir de baixo */
+  .sheet { margin: auto; max-height: min(88vh, 920px); border-radius: 24px; border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
+    transform: scale(.96); opacity: 0;
+    transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out), overlay 160ms allow-discrete, display 160ms allow-discrete; }
+  .sheet[open] { transform: none; opacity: 1; transition-duration: 240ms; }
+  @starting-style { .sheet[open] { transform: scale(.96); opacity: 0; } }
+  .sheet::backdrop { transition-duration: 160ms; }
+  .sheet[open]::backdrop { transition-duration: 240ms; background: rgba(0, 0, 0, .66); }
+  .sheet form, .menu { padding-inline: 24px; padding-bottom: 24px; }
+  #shareSheet { max-width: 620px; }
+}
+@media (min-width: 960px) and (prefers-reduced-motion: reduce) {
+  .sheet, .sheet[open] { transform: none; }
+  @starting-style { .sheet[open] { transform: none; opacity: 0; } }
+}
